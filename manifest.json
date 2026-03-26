@@ -1,0 +1,23 @@
+{
+  "name": "BusRutas 8.1 ULTIMATE ZIP READY",
+  "short_name": "BusRutas 8.1",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#0b1220",
+  "description": "App PWA para crear rutas de autobús con paradas, despacho y simulación de flota.",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%230b1220'/%3E%3Crect x='28' y='38' width='136' height='84' rx='18' fill='%232f80ff'/%3E%3Crect x='44' y='54' width='42' height='24' rx='6' fill='%23ffffff'/%3E%3Crect x='96' y='54' width='52' height='24' rx='6' fill='%23ffffff'/%3E%3Ccircle cx='56' cy='138' r='14' fill='%23ffffff'/%3E%3Ccircle cx='136' cy='138' r='14' fill='%23ffffff'/%3E%3Ctext x='96' y='176' font-size='20' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3E8.1%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b1220'/%3E%3Crect x='76' y='110' width='360' height='220' rx='42' fill='%232f80ff'/%3E%3Crect x='120' y='150' width='110' height='60' rx='12' fill='%23ffffff'/%3E%3Crect x='260' y='150' width='140' height='60' rx='12' fill='%23ffffff'/%3E%3Ccircle cx='150' cy='380' r='36' fill='%23ffffff'/%3E%3Ccircle cx='362' cy='380' r='36' fill='%23ffffff'/%3E%3Ctext x='256' y='470' font-size='54' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3E8.1%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

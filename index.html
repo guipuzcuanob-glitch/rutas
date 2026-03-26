@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BusRutas 8.1 ULTIMATE ZIP READY</title>
+
+  <!-- PWA -->
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BusRutas 8.1" />
+
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    :root{
+      --bg:#07111f;
+      --bg2:#0b1627;
+      --panel:#0f1b2d;
+      --panel2:#13233a;
+      --line:rgba(255,255,255,.08);
+      --text:#eef4ff;
+      --muted:#9eb0cf;
+      --primary:#2f80ff;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --warning:#f59e0b;
+      --violet:#8b5cf6;
+      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;padding:0;height:100%;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+      background:var(--bg);color:var(--text);overflow:hidden;
+    }
+
+    .app-shell{height:100vh;display:flex;flex-direction:column}
+
+    .topbar{
+      min-height:76px;
+      padding:calc(12px + env(safe-area-inset-top)) 14px 12px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:rgba(7,17,31,.94);
+      backdrop-filter:blur(12px);
+      position:relative;z-index:1200;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-icon{
+      width:46px;height:46px;border-radius:14px;
+      background:linear-gradient(135deg,var(--primary),#60a5fa);
+      display:flex;align-items:center;justify-content:center;
+      font-size:24px;box-shadow:var(--shadow);flex:0 0 auto;
+    }
+    .brand-text h1{margin:0;font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-text p{margin:2px 0 0;color:var(--muted);font-size:12px}
+
+    .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+    .main-layout{
+      flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0;
+    }
+
+    .sidebar{
+      border-right:1px solid var(--line);
+      background:linear-gradient(180deg,var(--bg2),#091321);
+      overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;
+    }
+
+    .panel{
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .panel h2{margin:0 0 12px;font-size:16px}
+    .label{display:block;font-size:13px;color:var(--muted);margin:8px 0 6px}
+
+    .input,.textarea,select{
+      width:100%;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:12px;
+      padding:12px;
+      font-size:14px;
+      outline:none;
+    }
+    .textarea{resize:vertical;min-height:72px}
+
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+
+    button,.file-label{
+      border:none;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:700;
+      cursor:pointer;transition:transform .12s ease,opacity .12s ease,filter .12s ease;text-align:center;
+    }
+    button:hover,.file-label:hover{filter:brightness(1.05)}
+    button:active,.file-label:active{transform:scale(.98)}
+
+    .primary-btn{background:var(--primary);color:#fff}
+    .success-btn{background:var(--success);color:#06210f}
+    .danger-btn{background:var(--danger);color:#fff}
+    .warning-btn{background:var(--warning);color:#2c1700}
+    .violet-btn{background:var(--violet);color:#fff}
+    .ghost-btn{
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+
+    .file-label{
+      display:inline-flex;align-items:center;justify-content:center;
+      background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);
+    }
+
+    .help{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+
+    .stat-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      margin-bottom:8px;
+    }
+    .stat-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+
+    .stops-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+    .stop-item{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+    }
+    .stop-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .stop-name{font-weight:800;font-size:14px}
+    .stop-meta{font-size:12px;color:var(--muted);margin-top:4px}
+    .stop-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+    .small-btn{padding:7px 10px;font-size:12px;border-radius:10px;font-weight:700}
+
+    .route-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      margin-bottom:8px;
+    }
+
+    .map-section{position:relative;min-width:0;min-height:0}
+    #map{width:100%;height:100%;z-index:1}
+
+    .floating-panel{
+      position:absolute;
+      top:14px;
+      right:14px;
+      z-index:1000;
+      width:min(360px,calc(100% - 28px));
+      max-height:calc(100% - 28px);
+      overflow:auto;
+      background:rgba(11,22,39,.92);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(14px);
+      padding:12px;
+    }
+
+    .toast-wrap{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      z-index:3000;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      width:min(92vw,520px);
+      pointer-events:none;
+    }
+    .toast{
+      pointer-events:auto;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(11,22,39,.96);
+      box-shadow:var(--shadow);
+      font-size:14px;
+    }
+
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .hidden{display:none !important}
+
+    @media (max-width: 980px){
+      .main-layout{grid-template-columns:1fr}
+      .sidebar{
+        position:fixed;
+        left:0;top:76px;bottom:0;
+        width:min(92vw,420px);
+        z-index:1400;
+        transform:translateX(-102%);
+        transition:transform .2s ease;
+        box-shadow:var(--shadow);
+      }
+      .sidebar.open{transform:translateX(0)}
+      .floating-panel{width:min(330px,calc(100% - 20px));top:10px;right:10px}
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip{
+      background:#0f1b2d;
+      color:#eef4ff;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🚌</div>
+      <div class="brand-text">
+        <h1>BusRutas 8.1 ULTIMATE</h1>
+        <p>ZIP READY • Dispatch • Fleet • PWA</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="toggleSidebarBtn" class="ghost-btn">☰ Panel</button>
+      <button id="gpsBtn" class="success-btn">📍 Mi posición</button>
+      <button id="centerRouteBtn" class="primary-btn">🗺️ Centrar ruta</button>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <aside id="sidebar" class="sidebar">
+      <section class="panel">
+        <h2>Ruta actual</h2>
+
+        <label class="label">Nombre de ruta</label>
+        <input id="routeName" class="input" placeholder="Ej: Línea Escolar Norte" />
+
+        <label class="label">Conductor</label>
+        <input id="driverName" class="input" placeholder="Ej: Juan Pérez" />
+
+        <label class="label">Bus / Matrícula</label>
+        <input id="vehicleName" class="input" placeholder="Ej: Bus 12 / 1234-ABC" />
+
+        <label class="label">Notas / incidencias</label>
+        <textarea id="routeNotes" class="textarea" placeholder="Observaciones de servicio, tráfico, obras..."></textarea>
+
+        <div class="grid2">
+          <button id="newRouteBtn" class="primary-btn">➕ Nueva ruta</button>
+          <button id="saveRouteBtn" class="success-btn">💾 Guardar</button>
+        </div>
+
+        <div class="grid2">
+          <button id="exportBtn" class="violet-btn">📤 Exportar JSON</button>
+          <label for="importFile" class="file-label">📥 Importar JSON</label>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="grid2">
+          <button id="simulateBtn" class="warning-btn">▶️ Simular bus</button>
+          <button id="stopSimBtn" class="danger-btn">⏹️ Parar sim.</button>
+        </div>
+
+        <p class="help">
+          Toca el mapa para crear paradas. Puedes editar, borrar y reordenar. 
+          Mantén esta app en pantalla para usarla como guía de conductor.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Estado operativo</h2>
+        <div class="stat-card">
+          <span class="stat-label">Paradas</span>
+          <strong id="statStops">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Distancia estimada</span>
+          <strong id="statDistance">0 km</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tiempo estimado</span>
+          <strong id="statTime">0 min</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Próxima parada</span>
+          <strong id="statNextStop">—</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Lista de paradas</h2>
+        <div id="stopsList" class="stops-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Rutas guardadas</h2>
+        <div id="routesList"></div>
+      </section>
+    </aside>
+
+    <section class="map-section">
+      <div id="map"></div>
+
+      <div class="floating-panel">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="badge">📌 Tap = añadir parada</span>
+          <span class="badge">🚦 ETA local</span>
+          <span class="badge">🛰️ GPS opcional</span>
+        </div>
+
+        <div class="grid2" style="margin-top:0">
+          <button id="fitAllBtn" class="ghost-btn">🔎 Ver todo</button>
+          <button id="clearStopsBtn" class="danger-btn">🗑️ Vaciar paradas</button>
+        </div>
+
+        <div class="grid2">
+          <button id="undoBtn" class="ghost-btn">↩️ Deshacer última</button>
+          <button id="dispatchAlertBtn" class="warning-btn">🚨 Alerta despacho</button>
+        </div>
+
+        <div class="help">
+          Consejo: instala esta app en tu pantalla de inicio para usarla como PWA tipo app.
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "busrutas_8_1_data";
+  const DEFAULT_CENTER = [40.4168, -3.7038]; // Madrid
+  const DEFAULT_ZOOM = 13;
+
+  const $ = (id) => document.getElementById(id);
+
+  const els = {
+    sidebar: $("sidebar"),
+    toggleSidebarBtn: $("toggleSidebarBtn"),
+    gpsBtn: $("gpsBtn"),
+    centerRouteBtn: $("centerRouteBtn"),
+    routeName: $("routeName"),
+    driverName: $("driverName"),
+    vehicleName: $("vehicleName"),
+    routeNotes: $("routeNotes"),
+    newRouteBtn: $("newRouteBtn"),
+    saveRouteBtn: $("saveRouteBtn"),
+    exportBtn: $("exportBtn"),
+    importFile: $("importFile"),
+    simulateBtn: $("simulateBtn"),
+    stopSimBtn: $("stopSimBtn"),
+    statStops: $("statStops"),
+    statDistance: $("statDistance"),
+    statTime: $("statTime"),
+    statNextStop: $("statNextStop"),
+    stopsList: $("stopsList"),
+    routesList: $("routesList"),
+    fitAllBtn: $("fitAllBtn"),
+    clearStopsBtn: $("clearStopsBtn"),
+    undoBtn: $("undoBtn"),
+    dispatchAlertBtn: $("dispatchAlertBtn"),
+    toastWrap: $("toastWrap")
+  };
+
+  const state = {
+    currentRoute: {
+      id: makeId(),
+      name: "Nueva ruta",
+      driver: "",
+      vehicle: "",
+      notes: "",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      stops: []
+    },
+    routes: [],
+    map: null,
+    routePolyline: null,
+    stopMarkers: [],
+    userMarker: null,
+    userWatchId: null,
+    simTimer: null,
+    simIndex: 0,
+    simMarker: null
+  };
+
+  // ---------- Init ----------
+  init();
+
+  function init() {
+    initMap();
+    loadData();
+    bindEvents();
+    syncInputsFromState();
+    renderAll();
+    registerSW();
+    showToast("BusRutas 8.1 listo. Toca el mapa para añadir paradas.");
+  }
+
+  function initMap() {
+    state.map = L.map("map", {
+      zoomControl: true
+    }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 20,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(state.map);
+
+    state.routePolyline = L.polyline([], {
+      color: "#2f80ff",
+      weight: 5,
+      opacity: 0.9
+    }).addTo(state.map);
+
+    state.map.on("click", onMapClick);
+  }
+
+  function bindEvents() {
+    els.toggleSidebarBtn.addEventListener("click", () => {
+      els.sidebar.classList.toggle("open");
+    });
+
+    els.routeName.addEventListener("input", () => {
+      state.currentRoute.name = els.routeName.value.trim() || "Nueva ruta";
+      state.currentRoute.updatedAt = Date.now();
+      renderSavedRoutes();
+    });
+
+    els.driverName.addEventListener("input", () => {
+      state.currentRoute.driver = els.driverName.value.trim();
+      state.currentRoute.updatedAt = Date.now();
+    });
+
+    els.vehicleName.addEventListener("input", () => {
+      state.currentRoute.vehicle = els.vehicleName.value.trim();
+      state.currentRoute.updatedAt = Date.now();
+    });
+
+    els.routeNotes.addEventListener("input", () => {
+      state.currentRoute.notes = els.routeNotes.value.trim();
+      state.currentRoute.updatedAt = Date.now();
+    });
+
+    els.newRouteBtn.addEventListener("click", newRoute);
+    els.saveRouteBtn.addEventListener("click", saveCurrentRoute);
+    els.exportBtn.addEventListener("click", exportJSON);
+    els.importFile.addEventListener("change", importJSON);
+
+    els.fitAllBtn.addEventListener("click", fitRouteBounds);
+    els.centerRouteBtn.addEventListener("click", fitRouteBounds);
+
+    els.clearStopsBtn.addEventListener("click", clearStops);
+    els.undoBtn.addEventListener("click", undoLastStop);
+
+    els.gpsBtn.addEventListener("click", toggleGPS);
+
+    els.simulateBtn.addEventListener("click", startSimulation);
+    els.stopSimBtn.addEventListener("click", stopSimulation);
+
+    els.dispatchAlertBtn.addEventListener("click", () => {
+      const msg = prompt("Escribe alerta para despacho:", "Retraso por tráfico / incidencia");
+      if (!msg) return;
+      showToast("🚨 Alerta enviada (simulada): " + msg);
+    });
+
+    window.addEventListener("resize", () => {
+      setTimeout(() => state.map.invalidateSize(), 100);
+    });
+  }
+
+  // ---------- Map ----------
+  function onMapClick(e) {
+    const lat = round6(e.latlng.lat);
+    const lng = round6(e.latlng.lng);
+
+    const name = prompt(
+      "Nombre de la parada:",
+      "Parada " + (state.currentRoute.stops.length + 1)
+    ) || ("Parada " + (state.currentRoute.stops.length + 1));
+
+    const etaMin = estimateETAForNextStop();
+
+    state.currentRoute.stops.push({
+      id: makeId(),
+      name: name.trim() || ("Parada " + (state.currentRoute.stops.length + 1)),
+      lat,
+      lng,
+      etaMin,
+      notes: ""
+    });
+
+    state.currentRoute.updatedAt = Date.now();
+    renderAll();
+    showToast("Parada añadida: " + name);
+  }
+
+  function redrawMap() {
+    // clear markers
+    state.stopMarkers.forEach(m => state.map.removeLayer(m));
+    state.stopMarkers = [];
+
+    const latlngs = state.currentRoute.stops.map(s => [s.lat, s.lng]);
+    state.routePolyline.setLatLngs(latlngs);
+
+    state.currentRoute.stops.forEach((stop, idx) => {
+      const marker = L.marker([stop.lat, stop.lng], {
+        draggable: true
+      }).addTo(state.map);
+
+      marker.bindPopup(renderStopPopupHTML(stop, idx));
+
+      marker.on("dragend", (ev) => {
+        const pos = ev.target.getLatLng();
+        stop.lat = round6(pos.lat);
+        stop.lng = round6(pos.lng);
+        state.currentRoute.updatedAt = Date.now();
+        renderAll(false);
+        showToast("Parada movida: " + stop.name);
+      });
+
+      state.stopMarkers.push(marker);
+    });
+  }
+
+  function renderStopPopupHTML(stop, idx) {
+    return `
+      <div style="min-width:220px">
+        <strong>${escapeHtml(stop.name)}</strong><br>
+        <small>#${idx + 1} · ${stop.lat}, ${stop.lng}</small><br><br>
+        <button onclick="window.BusRutasApp.focusStop('${stop.id}')">Ir</button>
+        <button onclick="window.BusRutasApp.renameStop('${stop.id}')">Renombrar</button>
+        <button onclick="window.BusRutasApp.deleteStop('${stop.id}')">Borrar</button>
+      </div>
+    `;
+  }
+
+  function fitRouteBounds() {
+    const latlngs = state.currentRoute.stops.map(s => [s.lat, s.lng]);
+    if (!latlngs.length) {
+      state.map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+      return;
+    }
+    if (latlngs.length === 1) {
+      state.map.setView(latlngs[0], 16);
+      return;
+    }
+    const bounds = L.latLngBounds(latlngs);
+    state.map.fitBounds(bounds.pad(0.2));
+  }
+
+  // ---------- Rendering ----------
+  function renderAll(keepViewport = true) {
+    const oldCenter = keepViewport ? state.map.getCenter() : null;
+    const oldZoom = keepViewport ? state.map.getZoom() : null;
+
+    redrawMap();
+    renderStops();
+    renderSavedRoutes();
+    renderStats();
+
+    if (keepViewport && oldCenter && oldZoom != null) {
+      state.map.setView(oldCenter, oldZoom, { animate: false });
+    }
+  }
+
+  function renderStops() {
+    const stops = state.currentRoute.stops;
+    els.stopsList.innerHTML = "";
+
+    if (!stops.length) {
+      els.stopsList.innerHTML = `<div class="help">Aún no hay paradas. Toca el mapa para crear la primera.</div>`;
+      return;
+    }
+
+    stops.forEach((stop, idx) => {
+      const div = document.createElement("div");
+      div.className = "stop-item";
+      div.innerHTML = `
+        <div class="stop-top">
+          <div class="stop-name">${idx + 1}. ${escapeHtml(stop.name)}</div>
+          <div class="badge">ETA ${stop.etaMin}m</div>
+        </div>
+        <div class="stop-meta">${stop.lat}, ${stop.lng}</div>
+        <div class="stop-actions">
+          <button class="ghost-btn small-btn" data-act="focus">📍 Ir</button>
+          <button class="primary-btn small-btn" data-act="rename">✏️ Editar</button>
+          <button class="ghost-btn small-btn" data-act="up">⬆️ Subir</button>
+          <button class="ghost-btn small-btn" data-act="down">⬇️ Bajar</button>
+          <button class="danger-btn small-btn" data-act="delete">🗑️ Borrar</button>
+        </div>
+      `;
+
+      div.querySelector('[data-act="focus"]').addEventListener("click", () => focusStop(stop.id));
+      div.querySelector('[data-act="rename"]').addEventListener("click", () => renameStop(stop.id));
+      div.querySelector('[data-act="up"]').addEventListener("click", () => moveStop(stop.id, -1));
+      div.querySelector('[data-act="down"]').addEventListener("click", () => moveStop(stop.id, 1));
+      div.querySelector('[data-act="delete"]').addEventListener("click", () => deleteStop(stop.id));
+
+      els.stopsList.appendChild(div);
+    });
+  }
+
+  function renderSavedRoutes() {
+    els.routesList.innerHTML = "";
+
+    if (!state.routes.length) {
+      els.routesList.innerHTML = `<div class="help">No hay rutas guardadas todavía.</div>`;
+      return;
+    }
+
+    const currentId = state.currentRoute.id;
+
+    state.routes
+      .slice()
+      .sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      .forEach(route => {
+        const div = document.createElement("div");
+        div.className = "route-card";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div>
+              <strong>${escapeHtml(route.name || "Ruta sin nombre")}</strong><br>
+              <small style="color:var(--muted)">${route.stops?.length || 0} paradas · ${formatDate(route.updatedAt)}</small>
+            </div>
+            ${route.id === currentId ? '<span class="badge">ACTUAL</span>' : ''}
+          </div>
+          <div class="stop-actions">
+            <button class="primary-btn small-btn" data-act="load">📂 Cargar</button>
+            <button class="danger-btn small-btn" data-act="delete">🗑️ Eliminar</button>
+          </div>
+        `;
+
+        div.querySelector('[data-act="load"]').addEventListener("click", () => loadRoute(route.id));
+        div.querySelector('[data-act="delete"]').addEventListener("click", () => deleteSavedRoute(route.id));
+
+        els.routesList.appendChild(div);
+      });
+  }
+
+  function renderStats() {
+    const stops = state.currentRoute.stops;
+    const distanceKm = calcRouteDistanceKm(stops);
+    const timeMin = Math.round(distanceKm * 3.2); // estimación urbana simple
+
+    els.statStops.textContent = String(stops.length);
+    els.statDistance.textContent = distanceKm.toFixed(2) + " km";
+    els.statTime.textContent = String(timeMin) + " min";
+    els.statNextStop.textContent = stops[0]?.name || "—";
+  }
+
+  function syncInputsFromState() {
+    els.routeName.value = state.currentRoute.name || "";
+    els.driverName.value = state.currentRoute.driver || "";
+    els.vehicleName.value = state.currentRoute.vehicle || "";
+    els.routeNotes.value = state.currentRoute.notes || "";
+  }
+
+  // ---------- Route actions ----------
+  function newRoute() {
+    if (!confirm("¿Crear una nueva ruta vacía?")) return;
+
+    stopSimulation();
+    clearGPSWatch();
+
+    state.currentRoute = {
+      id: makeId(),
+      name: "Nueva ruta",
+      driver: "",
+      vehicle: "",
+      notes: "",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      stops: []
+    };
+
+    syncInputsFromState();
+    renderAll(false);
+    state.map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    showToast("Nueva ruta creada.");
+  }
+
+  function saveCurrentRoute() {
+    state.currentRoute.updatedAt = Date.now();
+
+    const idx = state.routes.findIndex(r => r.id === state.currentRoute.id);
+    const clone = deepClone(state.currentRoute);
+
+    if (idx >= 0) state.routes[idx] = clone;
+    else state.routes.push(clone);
+
+    persist();
+    renderSavedRoutes();
+    showToast("Ruta guardada correctamente.");
+  }
+
+  function loadRoute(routeId) {
+    const found = state.routes.find(r => r.id === routeId);
+    if (!found) return;
+
+    stopSimulation();
+
+    state.currentRoute = deepClone(found);
+    syncInputsFromState();
+    renderAll(false);
+    fitRouteBounds();
+    showToast("Ruta cargada: " + (found.name || "Ruta"));
+  }
+
+  function deleteSavedRoute(routeId) {
+    const route = state.routes.find(r => r.id === routeId);
+    if (!route) return;
+    if (!confirm('¿Eliminar ruta guardada "' + (route.name || "Ruta") + '"?')) return;
+
+    state.routes = state.routes.filter(r => r.id !== routeId);
+    persist();
+    renderSavedRoutes();
+    showToast("Ruta eliminada.");
+  }
+
+  function clearStops() {
+    if (!state.currentRoute.stops.length) return;
+    if (!confirm("¿Borrar todas las paradas de la ruta actual?")) return;
+
+    state.currentRoute.stops = [];
+    state.currentRoute.updatedAt = Date.now();
+    stopSimulation();
+    renderAll();
+    showToast("Paradas eliminadas.");
+  }
+
+  function undoLastStop() {
+    if (!state.currentRoute.stops.length) return;
+    const removed = state.currentRoute.stops.pop();
+    state.currentRoute.updatedAt = Date.now();
+    renderAll();
+    showToast("Deshecha última parada: " + removed.name);
+  }
+
+  function focusStop(stopId) {
+    const stop = state.currentRoute.stops.find(s => s.id === stopId);
+    if (!stop) return;
+    state.map.setView([stop.lat, stop.lng], 17);
+    const idx = state.currentRoute.stops.findIndex(s => s.id === stopId);
+    if (state.stopMarkers[idx]) state.stopMarkers[idx].openPopup();
+  }
+
+  function renameStop(stopId) {
+    const stop = state.currentRoute.stops.find(s => s.id === stopId);
+    if (!stop) return;
+    const name = prompt("Nuevo nombre de parada:", stop.name);
+    if (!name) return;
+    stop.name = name.trim() || stop.name;
+    state.currentRoute.updatedAt = Date.now();
+    renderAll();
+    showToast("Parada actualizada.");
+  }
+
+  function deleteStop(stopId) {
+    const idx = state.currentRoute.stops.findIndex(s => s.id === stopId);
+    if (idx < 0) return;
+    const stop = state.currentRoute.stops[idx];
+    if (!confirm('¿Borrar parada "' + stop.name + '"?')) return;
+
+    state.currentRoute.stops.splice(idx, 1);
+    state.currentRoute.updatedAt = Date.now();
+    renderAll();
+    showToast("Parada eliminada.");
+  }
+
+  function moveStop(stopId, dir) {
+    const arr = state.currentRoute.stops;
+    const idx = arr.findIndex(s => s.id === stopId);
+    if (idx < 0) return;
+
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= arr.length) return;
+
+    [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
+    state.currentRoute.updatedAt = Date.now();
+    renderAll();
+  }
+
+  // ---------- GPS ----------
+  function toggleGPS() {
+    if (state.userWatchId != null) {
+      clearGPSWatch();
+      showToast("GPS desactivado.");
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      showToast("Tu navegador no soporta geolocalización.");
+      return;
+    }
+
+    state.userWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+
+        if (!state.userMarker) {
+          state.userMarker = L.marker([lat, lng]).addTo(state.map).bindPopup("Tu posición");
+        } else {
+          state.userMarker.setLatLng([lat, lng]);
+        }
+      },
+      (err) => {
+        console.error(err);
+        showToast("No se pudo obtener tu posición.");
+        clearGPSWatch();
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 10000
+      }
+    );
+
+    showToast("GPS activado.");
+  }
+
+  function clearGPSWatch() {
+    if (state.userWatchId != null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.userWatchId);
+    }
+    state.userWatchId = null;
+  }
+
+  // ---------- Simulation ----------
+  function startSimulation() {
+    const stops = state.currentRoute.stops;
+    if (stops.length < 1) {
+      showToast("Necesitas al menos 1 parada para simular.");
+      return;
+    }
+
+    stopSimulation();
+
+    state.simIndex = 0;
+    const first = stops[0];
+
+    state.simMarker = L.marker([first.lat, first.lng]).addTo(state.map).bindPopup("🚌 Bus simulado");
+    state.simMarker.openPopup();
+    els.statNextStop.textContent = first.name;
+
+    state.simTimer = setInterval(() => {
+      const stop = stops[state.simIndex];
+      if (!stop) {
+        stopSimulation();
+        showToast("Simulación finalizada.");
+        return;
+      }
+
+      if (state.simMarker) {
+        state.simMarker.setLatLng([stop.lat, stop.lng]);
+        state.simMarker.setPopupContent("🚌 Bus simulado<br><small>" + escapeHtml(stop.name) + "</small>");
+      }
+
+      els.statNextStop.textContent = stop.name;
+      state.map.panTo([stop.lat, stop.lng], { animate: true });
+      state.simIndex++;
+
+      if (state.simIndex >= stops.length) {
+        setTimeout(() => {
+          stopSimulation();
+          showToast("Simulación completada.");
+        }, 1500);
+      }
+    }, 2200);
+
+    showToast("Simulación iniciada.");
+  }
+
+  function stopSimulation() {
+    if (state.simTimer) {
+      clearInterval(state.simTimer);
+      state.simTimer = null;
+    }
+    if (state.simMarker) {
+      state.map.removeLayer(state.simMarker);
+      state.simMarker = null;
+    }
+    state.simIndex = 0;
+  }
+
+  // ---------- Import / Export ----------
+  function exportJSON() {
+    const payload = {
+      version: "8.1",
+      exportedAt: Date.now(),
+      currentRoute: state.currentRoute,
+      routes: state.routes
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    const safeName = (state.currentRoute.name || "BusRutas").replace(/[^a-z0-9-_]+/gi, "_");
+    a.href = url;
+    a.download = safeName + "_BusRutas_8_1.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    showToast("Exportación completada.");
+  }
+
+  function importJSON(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+
+        if (data.currentRoute) {
+          state.currentRoute = normalizeRoute(data.currentRoute);
+        }
+        if (Array.isArray(data.routes)) {
+          state.routes = data.routes.map(normalizeRoute);
+        }
+
+        syncInputsFromState();
+        renderAll(false);
+        fitRouteBounds();
+        persist();
+        showToast("Importación completada.");
+      } catch (err) {
+        console.error(err);
+        showToast("Archivo JSON inválido.");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Storage ----------
+  function persist() {
+    const payload = {
+      currentRoute: state.currentRoute,
+      routes: state.routes
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      const data = JSON.parse(raw);
+      if (data.currentRoute) state.currentRoute = normalizeRoute(data.currentRoute);
+      if (Array.isArray(data.routes)) state.routes = data.routes.map(normalizeRoute);
+
+      syncInputsFromState();
+    } catch (err) {
+      console.error("Error loading local data", err);
+    }
+  }
+
+  function normalizeRoute(route) {
+    return {
+      id: route.id || makeId(),
+      name: route.name || "Ruta importada",
+      driver: route.driver || "",
+      vehicle: route.vehicle || "",
+      notes: route.notes || "",
+      createdAt: route.createdAt || Date.now(),
+      updatedAt: route.updatedAt || Date.now(),
+      stops: Array.isArray(route.stops)
+        ? route.stops.map((s, i) => ({
+            id: s.id || makeId(),
+            name: s.name || ("Parada " + (i + 1)),
+            lat: Number(s.lat),
+            lng: Number(s.lng),
+            etaMin: Number.isFinite(Number(s.etaMin)) ? Number(s.etaMin) : (i + 1) * 3,
+            notes: s.notes || ""
+          }))
+        : []
+    };
+  }
+
+  // ---------- PWA ----------
+  function registerSW() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+      });
+    }
+  }
+
+  // ---------- Utils ----------
+  function estimateETAForNextStop() {
+    return Math.max(3, state.currentRoute.stops.length * 3 + 3);
+  }
+
+  function calcRouteDistanceKm(stops) {
+    if (!stops || stops.length < 2) return 0;
+    let total = 0;
+    for (let i = 1; i < stops.length; i++) {
+      total += haversineKm(stops[i - 1].lat, stops[i - 1].lng, stops[i].lat, stops[i].lng);
+    }
+    return total;
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = deg2rad(lat2 - lat1);
+    const dLon = deg2rad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function deg2rad(d) {
+    return d * Math.PI / 180;
+  }
+
+  function round6(n) {
+    return Math.round(n * 1e6) / 1e6;
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function makeId() {
+    return "id_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Date(ts).toLocaleString();
+    } catch {
+      return "—";
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[m]));
+  }
+
+  function showToast(msg) {
+    const div = document.createElement("div");
+    div.className = "toast";
+    div.textContent = msg;
+    els.toastWrap.appendChild(div);
+
+    setTimeout(() => {
+      div.style.opacity = "0";
+      div.style.transform = "translateY(8px)";
+      div.style.transition = "all .2s ease";
+      setTimeout(() => div.remove(), 220);
+    }, 2200);
+  }
+
+  // Exponer para popup buttons
+  window.BusRutasApp = {
+    focusStop,
+    renameStop,
+    deleteStop
+  };
+
+  // Persist on page hide
+  window.addEventListener("beforeunload", persist);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persist();
+  });
+})();
+</script>
+</body>
+</html>
